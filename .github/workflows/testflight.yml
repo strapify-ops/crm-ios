@@ -4,6 +4,7 @@ name: testflight
 # Needs these repository secrets (same team, API key and certificate as Keywise/PickleScore):
 #   APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, DIST_P12, DIST_P12_PASSWORD
 #   PROFILE_APP   base64 of the "CRM App Store" profile (au.com.strapify.crm, Push on)
+#   PROFILE_NSE   base64 of the "CRM StoreLogo App Store" profile (au.com.strapify.crm.StoreLogo)
 # A new build is only needed for native changes: the app shows the live web CRM.
 on:
   workflow_dispatch:
@@ -28,11 +29,12 @@ jobs:
       DIST_P12: ${{ secrets.DIST_P12 }}
       DIST_P12_PASSWORD: ${{ secrets.DIST_P12_PASSWORD }}
       PROFILE_APP: ${{ secrets.PROFILE_APP }}
+      PROFILE_NSE: ${{ secrets.PROFILE_NSE }}
     steps:
       - name: Check the signing secrets are set
         run: |
           missing=""
-          for name in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 DIST_P12 DIST_P12_PASSWORD PROFILE_APP; do
+          for name in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 DIST_P12 DIST_P12_PASSWORD PROFILE_APP PROFILE_NSE; do
             [ -n "${!name}" ] || missing="$missing $name"
           done
           if [ -n "$missing" ]; then
@@ -75,6 +77,7 @@ jobs:
           PROFILES="$HOME/Library/MobileDevice/Provisioning Profiles"
           mkdir -p "$PROFILES"
           printf '%s' "$PROFILE_APP" | base64 --decode > "$PROFILES/crm-app.mobileprovision"
+          printf '%s' "$PROFILE_NSE" | base64 --decode > "$PROFILES/crm-nse.mobileprovision"
 
       - name: Archive (signed, build number = run number)
         run: |
@@ -88,6 +91,7 @@ jobs:
             CODE_SIGN_STYLE=Manual \
             CODE_SIGN_IDENTITY="Apple Distribution" \
             CR_PROFILE_APP="CRM App Store" \
+            CR_PROFILE_NSE="CRM StoreLogo App Store" \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             | tee "$RUNNER_TEMP/archive.log" | grep -E "error|warning: .*sign|ARCHIVE|\*\*" || true
           grep -q "ARCHIVE SUCCEEDED" "$RUNNER_TEMP/archive.log"
@@ -116,7 +120,7 @@ jobs:
         run: |
           rm -rf "$RUNNER_TEMP/keys"
           security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
-          rm -f "$HOME/Library/MobileDevice/Provisioning Profiles/crm-"*.mobileprovision
+          rm -f "$HOME/Library/MobileDevice/Provisioning Profiles/crm-"*.mobileprovision "$HOME/Library/MobileDevice/Provisioning Profiles/crm-nse.mobileprovision"
 
       - name: Keep the logs
         if: always()
