@@ -23,6 +23,9 @@ targets:
       path: App/CRM.entitlements
       properties:
         aps-environment: production
+    dependencies:
+      - target: StoreLogo
+        embed: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: au.com.strapify.crm
@@ -51,3 +54,16 @@ targets:
         NSMicrophoneUsageDescription: Record voice notes and calls in the CRM.
         NSPhotoLibraryUsageDescription: Choose photos to attach to a customer reply or claim.
         NSPhotoLibraryAddUsageDescription: Save customer photos to your library.
+  # Notification Service Extension: puts the store logo on CRM banners (see StoreLogo/NotificationService.swift).
+  StoreLogo:
+    type: app-extension
+    platform: iOS
+    sources:
+      - StoreLogo
+    info:
+      path: StoreLogo/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: au.com.strapify.crm.StoreLogo
+        PRODUCT_NAME: StoreLogo
+        PROVISIONING_PROFILE_SPECIFIER: $(CR_PROFILE_NSE)
