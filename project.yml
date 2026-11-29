@@ -62,6 +62,14 @@ targets:
       - StoreLogo
     info:
       path: StoreLogo/Info.plist
+      properties:
+        CFBundleDisplayName: Store Logo
+        CFBundleName: StoreLogo
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.usernotifications.service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).NotificationService
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: au.com.strapify.crm.StoreLogo
