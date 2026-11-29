@@ -16,6 +16,8 @@
     <dict>
         <key>au.com.strapify.crm</key>
         <string>CRM App Store</string>
+        <key>au.com.strapify.crm.StoreLogo</key>
+        <string>CRM StoreLogo App Store</string>
     </dict>
     <key>teamID</key>
     <string>TEAM_ID_PLACEHOLDER</string>
