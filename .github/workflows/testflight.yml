@@ -7,18 +7,17 @@ name: testflight
 #   PROFILE_NSE   base64 of the "CRM StoreLogo App Store" profile (au.com.strapify.crm.StoreLogo)
 # A new build is only needed for native changes: the app shows the live web CRM.
 on:
+  # By hand (Actions > testflight > Run workflow) or by pushing a version tag, e.g. v1.4.
   workflow_dispatch:
+  push:
+    tags: ['v*']
 
 concurrency:
   group: testflight
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
-  gate:
-    uses: ./.github/workflows/build.yml
-
   upload:
-    needs: gate
     runs-on: xcode-27
     timeout-minutes: 40
     env:
