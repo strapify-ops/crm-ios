@@ -76,7 +76,7 @@ struct WebScreen: UIViewRepresentable {
             for observer in observers { NotificationCenter.default.removeObserver(observer) }
         }
 
-        /// Own pages stay in the app; Shopify, the CRM, tracking links etc. open in Safari.
+        /// Own pages stay in the app; Shopify opens the Shopify app, other links open in Safari.
         func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction,
                      decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void) {
             guard let url = navigationAction.request.url else { return decisionHandler(.allow) }
@@ -88,8 +88,31 @@ struct WebScreen: UIViewRepresentable {
             if web && (Config.isOwnHost(url) || !mainFrame) && navigationAction.targetFrame != nil {
                 return decisionHandler(.allow)
             }
-            UIApplication.shared.open(url)
+            Coordinator.openOutside(url)
             decisionHandler(.cancel)
+        }
+
+        /// Shopify admin links open the Shopify app AT the page (admin.shopify.com is a universal
+        /// link host); everything else, or Shopify with the app missing, opens in the browser.
+        /// The web page's external-links.js does this only for the home-screen web app, not here.
+        static func openOutside(_ url: URL) {
+            guard let admin = shopifyAdminURL(url) else { return UIApplication.shared.open(url) }
+            UIApplication.shared.open(admin, options: [.universalLinksOnly: true]) { opened in
+                if !opened { UIApplication.shared.open(admin) }
+            }
+        }
+
+        /// Any Shopify admin URL -> its admin.shopify.com form (the host the app's universal links cover).
+        static func shopifyAdminURL(_ url: URL) -> URL? {
+            guard let host = url.host?.lowercased() else { return nil }
+            if host == "admin.shopify.com" { return url }
+            guard host.hasSuffix(".myshopify.com"), url.path == "/admin" || url.path.hasPrefix("/admin/"),
+                  var c = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
+            let store = String(host.dropLast(".myshopify.com".count))
+            c.host = "admin.shopify.com"
+            c.scheme = "https"
+            c.percentEncodedPath = "/store/" + store + String(c.percentEncodedPath.dropFirst("/admin".count))
+            return c.url
         }
 
         /// window.open / target=_blank: our own pages open in place, everything else in Safari.
@@ -99,7 +122,7 @@ struct WebScreen: UIViewRepresentable {
                 if Config.isOwnHost(url) {
                     webView.load(URLRequest(url: url))
                 } else {
-                    UIApplication.shared.open(url)
+                    Coordinator.openOutside(url)
                 }
             }
             return nil
