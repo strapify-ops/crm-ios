@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build, sign and upload the CRM iPhone app to TestFlight from the MacBook (no CI).
 #   scripts/testflight-local.sh [build-number]
-# Same Mac setup as claudette-ios (MAC-SETUP.md there). Profiles "CRM App Store" and
+# Same Mac setup as claudette-ios (MAC-SETUP.md there). Profiles "CRM App Store Comm" and
 # "CRM StoreLogo App Store" installed. Settings from ~/.codebypass-signing.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -19,7 +19,7 @@ xcodegen generate
 xcodebuild archive -project CRM.xcodeproj -scheme CRM -destination 'generic/platform=iOS' \
   -archivePath "$OUT/CRM.xcarchive" \
   DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="Apple Distribution" \
-  CR_PROFILE_APP="CRM App Store" CR_PROFILE_NSE="CRM StoreLogo App Store" CURRENT_PROJECT_VERSION="$BUILD" \
+  CR_PROFILE_APP="CRM App Store Comm" CR_PROFILE_NSE="CRM StoreLogo App Store" CURRENT_PROJECT_VERSION="$BUILD" \
   | tee "$OUT/archive.log" | grep -E "error:|ARCHIVE|\*\*" || true
 grep -q "ARCHIVE SUCCEEDED" "$OUT/archive.log" || { echo "Archive failed: see $OUT/archive.log"; exit 1; }
 
