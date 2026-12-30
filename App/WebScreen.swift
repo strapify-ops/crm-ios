@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import UserNotifications
 import WebKit
 
 struct WebScreen: UIViewRepresentable {
@@ -19,6 +20,12 @@ struct WebScreen: UIViewRepresentable {
             controller.addUserScript(WKUserScript(source: source, injectionTime: .atDocumentStart,
                                                   forMainFrameOnly: true))
         }
+        // The page keeps the icon number right with navigator.setAppBadge (dashboard.js loadCounts),
+        // which does nothing in a web view. Hand it to iOS, or the number set by a push would
+        // never go down again when tickets are resolved.
+        controller.addUserScript(WKUserScript(source: Coordinator.badgeScript, injectionTime: .atDocumentStart,
+                                              forMainFrameOnly: true))
+        controller.add(BadgeHandler(), name: BadgeHandler.name)
         config.userContentController = controller
 
         let web = WKWebView(frame: .zero, configuration: config)
@@ -48,6 +55,17 @@ struct WebScreen: UIViewRepresentable {
     final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         private weak var web: WKWebView?
         private var observers: [NSObjectProtocol] = []
+
+        static let badgeScript = """
+        (function () {
+          function post(n) {
+            try { window.webkit.messageHandlers.\(BadgeHandler.name).postMessage(Number(n) || 0); } catch (e) {}
+            return Promise.resolve();
+          }
+          Object.defineProperty(navigator, 'setAppBadge', { value: post, configurable: true });
+          Object.defineProperty(navigator, 'clearAppBadge', { value: function () { return post(0); }, configurable: true });
+        })();
+        """
 
         /// A Swift string as a JavaScript string literal (quotes and escapes handled by JSON).
         static func jsString(_ value: String) -> String {
@@ -165,5 +183,17 @@ struct WebScreen: UIViewRepresentable {
             while let next = top.presentedViewController { top = next }
             top.present(alert, animated: true)
         }
+    }
+}
+
+/// Puts the open ticket count from the CRM page on the app icon.
+final class BadgeHandler: NSObject, WKScriptMessageHandler {
+    static let name = "crmBadge"
+
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.frameInfo.isMainFrame,
+              message.frameInfo.securityOrigin.host.lowercased() == Config.ownHost,
+              let count = message.body as? NSNumber else { return }
+        UNUserNotificationCenter.current().setBadgeCount(max(0, count.intValue), withCompletionHandler: nil)
     }
 }
