@@ -1,5 +1,6 @@
 *.xcodeproj/
 App/Info.plist
+StoreLogo/Info.plist
 App/CRM.entitlements
 build/
 DerivedData/
