@@ -1,0 +1,6 @@
+*.xcodeproj/
+build/
+Info.plist
+Logo.plist
+Shell.entitlements
+__pycache__/
