@@ -2,6 +2,7 @@
 # On the MacBook. The simulators must be running already; this never starts or stops one.
 #   check.sh build <simulator id>                            builds the test copy, once per change
 #   check.sh run <simulator id> <port> Class/test ...        runs checks against the test CRM on that port
+#   CRM_APP=<bundle id> check.sh run ...                     the same with another installed app, such as the version before
 # Pictures and the full log: /tmp/crm-check/<simulator id>
 set -u
 cd "$(dirname "$0")" && export PATH=/opt/homebrew/bin:$PATH
@@ -26,7 +27,7 @@ only=(); for t in "$@"; do only+=("-only-testing:ShellUITests/$t"); done
 enrolled=com.apple.BiometricKit.enrollmentChanged was=1
 face() { xcrun simctl spawn "$id" notifyutil -s $enrolled "$1" > /dev/null; xcrun simctl spawn "$id" notifyutil -p $enrolled > /dev/null; }
 case "$*" in *LockChecks*) was=$(xcrun simctl spawn "$id" notifyutil -g $enrolled | awk '{print $2}'); [ "$was" = 1 ] || face 1;; esac
-TEST_RUNNER_CRM_PORT=$port xcodebuild test-without-building -xctestrun build/Build/Products/*.xctestrun \
+TEST_RUNNER_CRM_PORT=$port TEST_RUNNER_CRM_APP=${CRM_APP:-} xcodebuild test-without-building -xctestrun build/Build/Products/*.xctestrun \
   -destination "platform=iOS Simulator,id=$id" -derivedDataPath "build/run-$id" -resultBundlePath "$dir/result.xcresult" "${only[@]}" > "$dir/log" 2>&1
 kill $pusher 2>/dev/null
 [ "$was" = 1 ] || face "${was:-0}"

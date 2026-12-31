@@ -9,6 +9,8 @@ A copy of the app (bundle `test.crmshell.new`, never signed for release) against
 
 Pictures land in `/tmp/crm-check/<simulator id>` on the Mac. Two simulators at the same time need two test CRMs (5098 and 5099).
 The pictures are half of the result: a check can pass with something under the clock.
+A CRM release also reaches phones that still have the app version before: with that version installed as another test app,
+`CRM_APP=<its bundle id> bash check.sh run ...` runs the same checks against it.
 
 | Checks | What they go through |
 | --- | --- |

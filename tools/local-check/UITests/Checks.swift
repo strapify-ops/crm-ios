@@ -16,7 +16,7 @@ class Checks: XCTestCase {
     }
 
     func launch(_ start: String = "/?__test=1", origin: String? = nil, extra: [String: String] = [:], arguments: [String] = []) {
-        app = XCUIApplication()
+        if let other = Checks.env["CRM_APP"], !other.isEmpty { app = XCUIApplication(bundleIdentifier: other) } else { app = XCUIApplication() }
         app.launchEnvironment = ["CRM_ORIGIN": origin ?? crm, "CRM_START": start, "CRM_FILES": "http://127.0.0.1:" + port].merging(extra) { $1 }
         app.launchArguments = arguments
         app.launch()
