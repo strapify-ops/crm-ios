@@ -5,7 +5,7 @@ final class PageChecks: Checks {
     override func setUp() { super.setUp(); ask("/__reset") }
 
     func test1Pages() {
-        for path in ["/orders", "/returns", "/playbook", "/quotes"] { open(path) }
+        for path in ["/orders", "/returns", "/exchanges", "/address-check", "/playbook", "/quotes"] { open(path) }
     }
 
     func test2MorePages() {
